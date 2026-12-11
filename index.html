@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yoga Platform – Interactive Proposal Explorer</title>
+
+  <style>
+    /* ============ COLOURS (Ocean) – change the values below to restyle the whole page ============ */
+    :root {
+      --b: #0e6fb5; --b2: #1a93c9; --acc: #f2a33a;
+      --side-1: #0b2540; --side-2: #11406b;
+      --bg: #f2f8fc; --surface-2: #e3eff8; --line: #d5e4ef; --text: #0f2233; --muted: #55708a;
+    }
+    :root {
+      --surface: #ffffff;
+      --brand: var(--b);
+      --brand-2: var(--b2);
+      --accent: var(--acc);
+      --glow: color-mix(in srgb, var(--b2) 45%, #fff);
+      --panel: var(--side-1);
+      --panel-card: color-mix(in srgb, var(--side-2) 80%, #000);
+      --role-c: #3b6fd4;
+      --role-p: #8b4fd0;
+      --role-a: #d9871b;
+      --radius: 18px;
+      --font: "Segoe UI", system-ui, -apple-system, Roboto, Helvetica, Arial, sans-serif;
+      --side-w: 300px;
+    }
+    [data-theme="dark"] {
+      --bg: #120f17; --surface: #1b1722; --surface-2: #26212f; --line: #352e41;
+      --text: #efeaf4; --muted: #a79fb5;
+      --brand: color-mix(in srgb, var(--b) 55%, #fff);
+      --brand-2: color-mix(in srgb, var(--b2) 75%, #fff);
+      --role-c: #8aa7f0; --role-p: #c08af0; --role-a: #f0b04a;
+    }
+
+    /* ============ BASE ============ */
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.6 var(--font); }
+    h1, h2, h3, p { margin: 0; }
+    button { font: inherit; color: inherit; cursor: pointer; }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .ic { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+    /* ============ SIDEBAR ============ */
+    .side {
+      position: fixed; inset: 0 auto 0 0; width: var(--side-w); z-index: 30;
+      display: flex; flex-direction: column;
+      background: linear-gradient(180deg, var(--side-1), var(--side-2)); color: rgba(255,255,255,.9);
+    }
+    .logo { display: flex; align-items: center; gap: 14px; padding: 26px 24px 22px; border-bottom: 1px solid rgba(255,255,255,.08); }
+    .logo-mark { width: 48px; height: 48px; border-radius: 14px; display: grid; place-items: center; color: #fff; background: linear-gradient(135deg, var(--brand-2), var(--accent)); }
+    .logo b { display: block; font-size: 1.25rem; color: #fff; line-height: 1.2; }
+    .logo span { font-size: .85rem; color: rgba(255,255,255,.62); }
+    .menu { flex: 1; overflow-y: auto; padding: 14px 12px; display: grid; gap: 2px; align-content: start; }
+    .menu a { display: flex; align-items: center; gap: 14px; padding: 11px 16px; border-radius: 12px; color: rgba(255,255,255,.75); text-decoration: none; font-size: .98rem; }
+    .menu a:hover { background: rgba(255,255,255,.07); color: #fff; }
+    .menu a.active { background: linear-gradient(135deg, var(--b), var(--b2)); color: #fff; font-weight: 600; box-shadow: 0 6px 16px color-mix(in srgb, var(--b) 40%, transparent); }
+    .theme-wrap { padding: 18px; border-top: 1px solid rgba(255,255,255,.08); }
+    .theme-btn { width: 100%; padding: 11px; border-radius: 12px; border: 1px solid rgba(255,255,255,.2); background: transparent; color: rgba(255,255,255,.9); }
+    .theme-btn:hover { background: rgba(255,255,255,.08); }
+
+    /* ============ MAIN ============ */
+    main { margin-left: var(--side-w); padding: 20px 56px 80px; max-width: calc(var(--side-w) + 1240px); }
+    section { padding: 56px 0 8px; }
+    .kicker { color: var(--brand); font-weight: 700; font-size: .85rem; letter-spacing: .16em; text-transform: uppercase; margin-bottom: 8px; }
+    h2 { font-size: clamp(1.8rem, 3.4vw, 2.5rem); line-height: 1.15; margin-bottom: 10px; }
+    h3 { font-size: 1.15rem; }
+    .sub { color: var(--muted); font-size: 1.08rem; max-width: 70ch; }
+    .head-row { display: flex; gap: 24px; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; margin-bottom: 26px; }
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+    .btn { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 9px 16px; }
+    .btn.primary { background: linear-gradient(135deg, var(--b), var(--b2)); color: #fff; border-color: transparent; font-weight: 600; }
+    .btn:disabled { opacity: .4; cursor: default; }
+    .seg { display: inline-flex; gap: 4px; padding: 5px; border-radius: 16px; background: var(--surface); border: 1px solid var(--line); flex-wrap: wrap; }
+    .seg button { border: 0; background: transparent; padding: 9px 18px; border-radius: 12px; font-weight: 600; color: var(--muted); }
+    .seg button[aria-pressed="true"], .seg button[aria-selected="true"] { background: var(--surface-2); color: var(--brand); box-shadow: 0 1px 3px rgba(0,0,0,.12); }
+
+    /* ============ OVERVIEW ============ */
+    .hero { display: grid; grid-template-columns: 1.3fr 1fr; gap: 28px; align-items: center; }
+    .hero h1 { font-size: clamp(2.4rem, 5.5vw, 3.8rem); line-height: 1.08; margin: 6px 0 16px; }
+    .lead { color: var(--muted); font-size: 1.15rem; max-width: 54ch; margin-bottom: 24px; }
+    .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 14px; }
+    .stat b { display: block; font-size: 2.1rem; line-height: 1.1; color: var(--brand); }
+    .stat span { color: var(--muted); font-size: .9rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; }
+    .box { text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+    .box:hover { border-color: var(--brand); transform: translateY(-2px); transition: .15s; }
+    .box .badge { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--surface-2); color: var(--brand); margin-bottom: 12px; }
+    .box b { display: block; }
+    .box span.d { color: var(--muted); font-size: .92rem; }
+    .fits-title { margin: 44px 0 6px; font-size: 1.5rem; }
+
+    /* ============ HOW IT WORKS ============ */
+    .stepper { display: grid; grid-template-columns: repeat(7, 1fr); margin: 6px 0 26px; }
+    .st { background: none; border: 0; padding: 0 4px; text-align: center; color: var(--muted); font-size: .85rem; line-height: 1.35; position: relative; }
+    .st::before { content: ""; position: absolute; top: 24px; left: -50%; right: 50%; height: 2px; background: var(--line); }
+    .st:first-child::before { display: none; }
+    .st .dot { position: relative; z-index: 1; width: 50px; height: 50px; margin: 0 auto 10px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 1px solid var(--line); box-shadow: 0 2px 8px rgba(0,0,0,.06); }
+    .st.done .dot { color: var(--brand); border-color: var(--brand); }
+    .st.on { color: var(--text); font-weight: 700; }
+    .st.on .dot { width: 56px; height: 56px; margin-top: -3px; color: #fff; border: 0; background: linear-gradient(135deg, var(--b), var(--b2)); box-shadow: 0 8px 20px color-mix(in srgb, var(--b) 40%, transparent); }
+    .story { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: start; }
+    .story.single { grid-template-columns: 1fr; }
+    .story.single .panel { display: none; }
+    .scene { background: linear-gradient(180deg, var(--surface), var(--surface-2)); padding: 28px; }
+    .browser { width: min(100%, 640px); margin: 8px auto 0; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,.08); position: relative; }
+    .chrome { display: flex; align-items: center; gap: 8px; padding: 12px 16px; background: var(--surface-2); }
+    .chrome i { width: 13px; height: 13px; border-radius: 50%; }
+    .chrome i:nth-child(1) { background: #ef5a50; } .chrome i:nth-child(2) { background: #f5b82e; } .chrome i:nth-child(3) { background: #21b58a; }
+    .url { flex: 1; margin-left: 10px; background: var(--surface); border-radius: 999px; padding: 4px 16px; font-size: .85rem; color: var(--muted); }
+    .page { display: grid; grid-template-columns: 1.2fr 1fr; gap: 18px; padding: 28px; min-height: 280px; position: relative; }
+    .bar-a { height: 26px; border-radius: 8px; background: linear-gradient(90deg, var(--b), var(--b2)); width: 75%; }
+    .bar-b { height: 12px; border-radius: 6px; background: var(--line); margin-top: 14px; }
+    .cta { margin-top: 28px; display: inline-block; padding: 14px 26px; border-radius: 12px; font-weight: 700; color: #fff; background: linear-gradient(135deg, var(--b), var(--b2)); }
+    .side-box { border-radius: 18px; background: var(--surface-2); padding: 14px; display: flex; flex-wrap: wrap; gap: 6px; align-content: flex-start; }
+    .chip { background: var(--surface); border-radius: 999px; padding: 3px 11px; font-size: .78rem; color: var(--brand); height: fit-content; }
+    .cursor { position: absolute; left: 62%; top: 78%; width: 30px; height: 30px; color: var(--text); animation: moveCursor 1.4s ease-out both; }
+    @keyframes moveCursor { from { left: 85%; top: 95%; opacity: 0; } 30% { opacity: 1; } to { left: 32%; top: 72%; } }
+    .story-text { display: flex; gap: 16px; margin-top: 26px; align-items: flex-start; }
+    .num { flex: none; width: 52px; height: 52px; border-radius: 16px; display: grid; place-items: center; font-size: 1.3rem; font-weight: 800; color: #fff; background: linear-gradient(135deg, var(--b), var(--b2)); }
+    .story-text h3 { font-size: 1.5rem; margin-bottom: 4px; }
+    .story-text p { color: var(--muted); }
+    .nav-row { display: flex; gap: 10px; margin-top: 20px; }
+    .panel { background: var(--panel); color: rgba(255,255,255,.88); border-radius: 26px; padding: 26px; min-height: 420px; }
+    .panel .tag { color: var(--glow); font-weight: 700; letter-spacing: .14em; font-size: .8rem; text-transform: uppercase; margin-bottom: 10px; }
+    .panel h3 { color: #fff; font-size: 1.2rem; margin-bottom: 16px; display: flex; gap: 10px; align-items: center; }
+    .panel .note { display: flex; gap: 14px; background: var(--panel-card); border: 1px solid rgba(255,255,255,.08); border-radius: 14px; padding: 16px; margin-bottom: 12px; font-size: 1.02rem; }
+    .panel .note .ic { color: var(--glow); margin-top: 3px; }
+
+    /* ============ SERVICES ============ */
+    table { width: 100%; border-collapse: collapse; font-size: .95rem; }
+    th, td { text-align: left; padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--muted); font-weight: 600; }
+    .scroll { overflow-x: auto; }
+    .hl { background: var(--surface-2); }
+    .yes { color: var(--brand); font-weight: 700; }
+    .na { color: var(--muted); }
+
+    /* ============ SERVICES: JOURNEY ============ */
+    .jhead { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .jhead h3 { font-size: 1.4rem; }
+    .ring { width: 76px; height: 76px; transform: rotate(-90deg); }
+    .ring circle { fill: none; stroke-width: 7; }
+    .ring .rbg { stroke: var(--surface-2); }
+    .ring .rfg { stroke: var(--brand); stroke-linecap: round; stroke-dasharray: 201.06; transition: stroke-dashoffset .4s; }
+    .ring text { transform: rotate(90deg); transform-origin: 40px 40px; fill: var(--text); font-weight: 800; font-size: 17px; }
+    .legend { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; font-size: .9rem; color: var(--muted); }
+    .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; background: var(--c); }
+    .jmap { position: relative; margin: 10px 0 6px; }
+    .jmap svg { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+    .seg-track { stroke: var(--surface-2); stroke-width: 26; fill: none; stroke-linecap: round; }
+    .seg-dash { stroke: var(--line); stroke-width: 3; stroke-dasharray: 10 12; fill: none; }
+    .seg-done { stroke: var(--brand); stroke-width: 7; fill: none; stroke-linecap: round; }
+    .jn { position: absolute; width: 0; height: 0; }
+    .jc { position: absolute; left: -44px; top: -44px; width: 88px; height: 88px; border-radius: 50%; border: 3px solid var(--line); background: var(--surface); color: var(--muted); display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.08); transition: .2s; }
+    .jc .ic { width: 34px; height: 34px; }
+    .jn.done .jc { border-color: var(--rc); color: var(--rc); }
+    .jn.on .jc { border: 5px solid var(--rc); color: var(--rc); transform: scale(1.1); box-shadow: 0 0 0 10px color-mix(in srgb, var(--rc) 18%, transparent), 0 8px 20px rgba(0,0,0,.15); }
+    .jn.todo .jc { opacity: .75; }
+    .jb { position: absolute; left: -46px; top: -48px; width: 28px; height: 28px; border-radius: 50%; background: var(--rc); color: #fff; font-size: .8rem; font-weight: 700; display: grid; place-items: center; border: 2px solid var(--surface); z-index: 1; }
+    .jt { position: absolute; left: 0; top: -78px; transform: translateX(-50%); white-space: nowrap; font-size: .72rem; font-weight: 800; letter-spacing: .04em; padding: 2px 10px; border-radius: 999px; color: #fff; background: var(--tc); }
+    .jl { position: absolute; left: -80px; top: 54px; width: 160px; text-align: center; font-weight: 700; line-height: 1.3; }
+    .rt { display: inline-block; margin-top: 8px; font-size: .72rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; padding: 3px 11px; border-radius: 999px; color: var(--rc); background: color-mix(in srgb, var(--rc) 14%, transparent); }
+    .jflag { position: absolute; top: -16px; color: #e5484d; }
+    .jflag .ic { width: 30px; height: 30px; }
+    .tip { position: absolute; transform: translate(-50%, -100%); width: max-content; max-width: 280px; background: var(--panel); color: #fff; border-radius: 12px; padding: 12px 16px; font-size: .95rem; line-height: 1.4; z-index: 3; box-shadow: 0 8px 24px rgba(0,0,0,.25); }
+    .jdetail { display: flex; gap: 16px; align-items: center; border: 1px solid var(--line); border-radius: 16px; padding: 16px 20px; margin: 10px 0 14px; background: var(--surface); }
+    .jdetail .rt { margin: 0; flex: none; }
+    .jdetail p { color: var(--muted); }
+
+    /* ============ SERVICE CARDS ============ */
+    [hidden] { display: none !important; }
+    .svc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+    .svc { text-align: left; display: flex; flex-direction: column; gap: 6px; background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius); padding: 20px; }
+    .svc:hover { border-color: var(--brand); }
+    .svc[aria-pressed="true"] { border-color: var(--brand); box-shadow: 0 0 0 4px color-mix(in srgb, var(--brand) 22%, transparent); }
+    .svc-ic { width: 54px; height: 54px; border-radius: 16px; background: var(--surface-2); color: var(--brand); display: grid; place-items: center; margin-bottom: 10px; }
+    .svc b { font-size: 1.1rem; line-height: 1.25; }
+    .svc .d { color: var(--muted); font-size: .92rem; min-height: 2.6em; }
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+    .chipx { background: var(--surface-2); color: var(--brand); border-radius: 999px; padding: 4px 12px; font-size: .82rem; font-weight: 600; }
+    .info-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 16px; margin: 16px 0; }
+    .info { display: flex; gap: 14px; align-items: center; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+    .info .svc-ic { margin: 0; flex: none; width: 46px; height: 46px; }
+    .info small { display: block; color: var(--muted); font-weight: 700; letter-spacing: .1em; font-size: .72rem; text-transform: uppercase; }
+    .info b { font-size: 1.08rem; line-height: 1.3; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px; }
+    .ph-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .ph { background: #c2410c; color: #fff; font-size: .78rem; font-weight: 800; padding: 3px 12px; border-radius: 999px; }
+    .prow { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: .95rem; }
+    .prow span:first-child { color: var(--muted); }
+    .tbd { color: #b45309; font-style: italic; font-weight: 600; text-align: right; }
+    [data-theme="dark"] .tbd { color: #e6a93b; }
+    @media (max-width: 900px) { .two-col, .blog-grid { grid-template-columns: 1fr; } }
+
+    /* ============ FLOW DIAGRAM (scoped to .fd) ============ */
+    .fd { width: 100%; margin-top: 12px; color: #17364d; }
+    .fd .sheet { width: 100%; max-width: 1240px; min-width: 0; margin: 0 auto; padding: 24px; container-type: inline-size; border: 1px solid #dce6ed; border-radius: 20px; background: #fff; color: #17364d; box-shadow: 0 12px 30px rgba(18, 50, 75, .08); }
+    .fd .banner { width: fit-content; max-width: 100%; margin: 0 auto 8px; display: flex; align-items: center; justify-content: center; gap: 11px; padding: 11px 24px; border-radius: 14px; background: linear-gradient(110deg, #0b2540, #0e6fb5); color: #fff; font-size: clamp(1.15rem, 2vw, 1.55rem); font-weight: 800; text-align: center; }
+    .fd .banner svg { width: 30px; height: 30px; flex: none; fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .fd .tagline { margin-bottom: 22px; color: #607789; font-size: .95rem; font-weight: 500; text-align: center; }
+    .fd .phase { display: grid; grid-template-columns: 190px minmax(0, 1fr); align-items: start; gap: 16px; padding: 16px; border: 1px solid #e0e8ee; border-left: 4px solid #1a93c9; border-radius: 15px; background: #fff; box-shadow: 0 4px 14px rgba(18, 50, 75, .045); }
+    .fd .ph-title { display: flex; align-items: center; gap: 11px; min-height: 58px; padding: 12px; border-radius: 11px; background: #f0f6fa; color: #183c56; font-size: .96rem; font-weight: 800; line-height: 1.3; }
+    .fd .badge-n { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: #0e6fb5; color: #fff; font-size: .88rem; font-weight: 800; }
+    .fd .steps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; }
+    .fd .step { position: relative; display: grid; grid-template-columns: 32px 42px minmax(0, 1fr) auto; grid-template-rows: auto auto; align-items: center; min-width: 0; min-height: 64px; padding: 7px 4px; border: 0; border-bottom: 1px solid #e8eef2; border-radius: 0; background: transparent; color: #233f53; text-align: left; box-shadow: none; }
+    .fd .step:last-child { border-bottom: 0; }
+    .fd .step:not(:last-child)::before { position: absolute; top: 50%; bottom: -50%; left: 19px; width: 2px; background: #bfd5e2; content: ""; }
+    .fd .step-no { position: relative; top: auto; left: auto; z-index: 1; grid-column: 1; grid-row: 1 / span 2; justify-self: center; min-width: 28px; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 3px solid #fff; border-radius: 50%; background: #0e6fb5; color: #fff; font-size: .65rem; font-weight: 800; line-height: 1; }
+    .fd .bub { grid-column: 2; grid-row: 1 / span 2; width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; background: #eaf3f8; color: #0e6fb5; }
+    .fd .bub svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    .fd .step-label { grid-column: 3; grid-row: 1; color: #233f53; font-size: .88rem; font-weight: 650; line-height: 1.35; overflow-wrap: anywhere; }
+    .fd .step-options { grid-column: 3; grid-row: 2; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 5px; margin-top: 4px; }
+    .fd .option-chip { display: inline-flex; align-items: center; gap: 5px; padding: 3px 8px; border: 1px solid #d7e4ec; border-radius: 999px; background: #f7fafc; color: #435d70; font-size: .68rem; font-weight: 650; white-space: nowrap; }
+    .fd .option-box { width: 11px; height: 11px; display: inline-grid; place-items: center; border: 1.5px solid #1a93c9; border-radius: 3px; color: #0e6fb5; font-size: 9px; line-height: 1; }
+    .fd .tag { grid-column: 4; grid-row: 1 / span 2; justify-self: end; display: inline-block; margin: 0 4px; padding: 4px 8px; border: 1px solid #cfe2ed; border-radius: 999px; background: #f1f7fa; color: #0e6fb5; font-size: .62rem; letter-spacing: .04em; font-weight: 800; }
+    .fd .t-a { background: #fbf2e4; color: #94620f; }
+    .fd .t-y { background: #eaf3f8; color: #0e6fb5; }
+    .fd .t-b { background: #eef2f5; color: #50657a; }
+    .fd .lines { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: 12px; }
+    .fd .line { min-width: 0; padding: 10px 12px; border: 1px solid #e3ebf0; border-radius: 12px; background: #fbfcfd; }
+    .fd .lchip { display: inline-block; margin: 0 0 4px; padding: 4px 9px; border-radius: 999px; font-size: .65rem; font-weight: 800; letter-spacing: .05em; }
+    .fd .lnote { margin-left: 8px; color: #607789; font-size: .78rem; font-weight: 650; }
+    .fd .final { display: flex; justify-content: center; }
+    .fd .final .end { display: flex; align-items: center; gap: 9px; padding: 11px 20px; font-size: .94rem; letter-spacing: .02em; }
+    .fd .final .end svg { margin: 0; display: inline-block; }
+    .fd .t-auto { border-color: #cfe2ed; background: #f1f7fa; color: #0e6fb5; }
+    .fd .down { display: flex; justify-content: center; margin: 4px 0; color: #1a93c9; }
+    .fd .down svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+    .fd .pills { grid-column: 2; display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 7px; padding: 8px 4px 0; }
+    .fd .pill { padding: 6px 10px; border: 1px solid; border-radius: 999px; background: #fff; font-size: .74rem; font-weight: 700; line-height: 1.35; text-align: left; }
+    .fd .pill.ok { border-color: #c9e2d2; background: #f3f9f5; color: #28643d; }
+    .fd .pill.bad { border-color: #ead2d6; background: #fcf6f7; color: #914456; }
+    .fd .pill.loop { border-color: #d8d5e5; background: #f7f6fb; color: #625b80; }
+    .fd .end { flex: none; align-self: center; padding: 11px 20px; border-radius: 12px; background: #0e6fb5; color: #fff; font-weight: 800; line-height: 1.2; text-align: center; }
+    .fd .end svg { width: 25px; height: 25px; display: block; margin: 0 auto 4px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .fd .lg { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 18px; margin-top: 14px; color: #607789; font-size: .8rem; }
+    .fd .caption { margin-top: 8px; color: #607789; font-size: .84rem; text-align: center; }
+    [data-theme="dark"] .fd .sheet { border-color: #344552; background: #18232c; color: #e6edf2; }
+    [data-theme="dark"] .fd .tagline, [data-theme="dark"] .fd .lg, [data-theme="dark"] .fd .caption, [data-theme="dark"] .fd .lnote { color: #aebdc7; }
+    [data-theme="dark"] .fd .phase { border-color: #344552; border-left-color: #48a9d2; background: #1b2731; box-shadow: 0 4px 14px rgba(0, 0, 0, .16); }
+    [data-theme="dark"] .fd .ph-title { background: #253541; color: #e6edf2; }
+    [data-theme="dark"] .fd .badge-n { background: #1a93c9; }
+    [data-theme="dark"] .fd .step { border-bottom-color: #344552; color: #dce7ed; }
+    [data-theme="dark"] .fd .step:not(:last-child)::before { background: #466174; }
+    [data-theme="dark"] .fd .step-no { border-color: #1b2731; background: #1a93c9; }
+    [data-theme="dark"] .fd .bub { background: #253d4b; color: #8bc7e1; }
+    [data-theme="dark"] .fd .step-label { color: #dce7ed; }
+    [data-theme="dark"] .fd .option-chip { border-color: #3c5260; background: #202e38; color: #c2d0d9; }
+    [data-theme="dark"] .fd .option-box { border-color: #65b6d7; color: #a9d9eb; }
+    [data-theme="dark"] .fd .tag, [data-theme="dark"] .fd .t-auto { border-color: #3b5868; background: #223946; color: #a9d8eb; }
+    [data-theme="dark"] .fd .t-a { border-color: #66573e; background: #342d22; color: #e5c27c; }
+    [data-theme="dark"] .fd .t-y { border-color: #3b5868; background: #223946; color: #a9d8eb; }
+    [data-theme="dark"] .fd .t-b { border-color: #43515a; background: #29343b; color: #c0cbd2; }
+    [data-theme="dark"] .fd .line { border-color: #344552; background: #202c35; }
+    [data-theme="dark"] .fd .pill { background: #202c35; }
+    [data-theme="dark"] .fd .pill.ok { border-color: #3b6148; color: #a7d4b3; }
+    [data-theme="dark"] .fd .pill.bad { border-color: #69454c; color: #ddb3ba; }
+    [data-theme="dark"] .fd .pill.loop { border-color: #514c68; color: #c6c1dc; }
+    @container (max-width: 820px) {
+      .fd .phase { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+      .fd .ph-title { min-height: 0; }
+      .fd .lines { grid-template-columns: minmax(0, 1fr); }
+      .fd .pills { grid-column: 1; }
+    }
+    @media (max-width: 560px) {
+      .fd .sheet { padding: 14px; border-radius: 16px; }
+      .fd .banner { width: 100%; gap: 8px; padding: 10px 12px; border-radius: 12px; }
+      .fd .banner svg { width: 26px; height: 26px; }
+      .fd .phase { padding: 11px; }
+      .fd .step { grid-template-columns: 30px 36px minmax(0, 1fr); }
+      .fd .step-no { width: 26px; min-width: 26px; height: 26px; }
+      .fd .bub { width: 30px; height: 30px; }
+      .fd .bub svg { width: 17px; height: 17px; }
+      .fd .tag { grid-column: 3; grid-row: 2; justify-self: start; margin: 4px 0 0; }
+      .fd .step-options { grid-column: 3; }
+      .fd .pill { width: 100%; }
+    }
+
+    
+    /* ============ COURSES & BLOG ============ */
+    .course-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; margin: 14px 0 28px; }
+    .course-card, .blog-card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 20px; }
+    .course-card h3, .blog-card h3 { margin: 8px 0; }
+    .course-card p, .blog-card p { color: var(--muted); }
+    .blog-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 14px 0; }
+    ul { margin: 6px 0 0; padding-left: 22px; }
+    .scope { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: 12px; margin: 18px 0; }
+    .scope label { display: flex; gap: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px; cursor: pointer; }
+    .scope input { accent-color: var(--brand); margin-top: 5px; }
+    .progress { height: 8px; background: var(--surface-2); border-radius: 8px; overflow: hidden; margin: 12px 0; }
+    .progress i { display: block; height: 100%; background: linear-gradient(90deg, var(--b), var(--b2)); transition: width .3s; }
+    .tl { list-style: none; padding: 0; margin: 0; border-left: 2px solid var(--line); }
+    .tl li { padding: 0 0 20px 24px; position: relative; }
+    .tl li::before { content: ""; position: absolute; left: -8px; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--accent); }
+    form { display: grid; gap: 12px; max-width: 480px; margin-top: 26px; }
+    input[type="text"], select, textarea { font: inherit; padding: 11px 13px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--text); }
+    .toast { color: var(--brand); min-height: 1.4em; }
+
+    /* ============ MODAL ============ */
+    dialog { border: 1px solid var(--line); border-radius: 22px; background: var(--surface); color: var(--text); max-width: 580px; width: calc(100% - 32px); padding: 28px; }
+    dialog::backdrop { background: rgba(14,6,20,.6); }
+    dialog h3 { font-size: 1.5rem; }
+    .close { float: right; }
+
+    footer { margin-top: 70px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--muted); font-size: .9rem; }
+
+    /* ============ RESPONSIVE ============ */
+    @media (max-width: 1100px) { .stepper { overflow-x: auto; display: flex; } .st { min-width: 110px; } .story, .hero { grid-template-columns: 1fr; } }
+    @media (max-width: 900px) {
+      .side { position: static; width: auto; }
+      .menu { display: flex; overflow-x: auto; padding: 8px; }
+      .menu a { white-space: nowrap; padding: 9px 14px; }
+      .theme-wrap { display: none; }
+      main { margin-left: 0; padding: 12px 18px 60px; }
+      html { scroll-padding-top: 8px; }
+    }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
+  </style>
+</head>
+
+<body>
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="side">
+    <div class="logo">
+      <div class="logo-mark"><i data-ic="leaf" style="font-size:1.5rem"></i></div>
+      <div><b>Yoga Platform</b><span>Interactive proposal explorer</span></div>
+    </div>
+    <nav class="menu" aria-label="Sections">
+      <a href="#overview"><i data-ic="home"></i>Overview</a>
+      <a href="#how"><i data-ic="play"></i>How it works</a>
+      <a href="#services"><i data-ic="layers"></i>Services</a>
+      <a href="#communication"><i data-ic="chat"></i>Communication</a>
+      <a href="#courses"><i data-ic="book"></i>Courses &amp; Blog</a>
+      <a href="#community"><i data-ic="users"></i>Community</a>
+      <a href="#events"><i data-ic="calendar"></i>Events &amp; Contact</a>
+      <a href="#summary"><i data-ic="list"></i>Summary</a>
+    </nav>
+    <div class="theme-wrap"><button class="theme-btn" id="themeBtn" type="button">◐ Dark mode</button></div>
+  </aside>
+
+  <main>
+    <!-- ================= OVERVIEW ================= -->
+    <section id="overview">
+      <div class="hero">
+        <div>
+          <div class="kicker">Interactive proposal explorer</div>
+          <h1>Yoga Platform</h1>
+          <p class="lead">One website where people consult an Ayurveda doctor online, join live yoga sessions, take courses and connect with a holistic community.</p>
+          <a class="btn primary" href="#how" style="text-decoration:none;display:inline-block">See how it works</a>
+        </div>
+        <div class="card">
+          <h3>What the website delivers</h3>
+          <div class="stats">
+            <div class="stat"><b>8</b><span>website sections</span></div>
+            <div class="stat"><b>8</b><span>yoga services</span></div>
+            <div class="stat"><b>2</b><span>reminder channels</span></div>
+            <div class="stat"><b>3</b><span>learning courses</span></div>
+          </div>
+        </div>
+      </div>
+      <h2 class="fits-title">How the platform fits together</h2>
+      <p class="sub" style="margin-bottom:20px">Click any box to open that part of the proposal.</p>
+      <div class="grid" id="mapGrid"></div>
+    </section>
+
+    <!-- ================= HOW IT WORKS ================= -->
+    <section id="how">
+      <div class="head-row">
+        <div>
+          <div class="kicker">The patient experience</div>
+          <h2>How it works, start to finish</h2>
+          <p class="sub">Follow one patient from their first visit to follow-up care, and see what the platform does behind the scenes at each moment.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Layout">
+          <button type="button" id="vSplit" aria-pressed="true">Split screen</button>
+          <button type="button" id="vStory" aria-pressed="false">Story only</button>
+        </div>
+      </div>
+      <div class="stepper" id="stepper"></div>
+      <div class="story" id="story">
+        <div>
+          <div class="card scene">
+            <div class="browser">
+              <div class="chrome"><i></i><i></i><i></i><span class="url" id="sUrl"></span></div>
+              <div class="page" id="sPage" aria-hidden="true"></div>
+            </div>
+          </div>
+          <div class="story-text" aria-live="polite">
+            <div class="num" id="sNum"></div>
+            <div><h3 id="sTitle"></h3><p id="sText"></p></div>
+          </div>
+          <div class="nav-row">
+            <button class="btn" id="prevBtn" type="button">← Back</button>
+            <button class="btn" id="storyPlay" type="button" aria-pressed="false">Play automatically</button>
+            <button class="btn primary" id="nextBtn" type="button">Next →</button>
+          </div>
+        </div>
+        <div class="panel">
+          <div class="tag">Platform does · Behind the scenes</div>
+          <h3><i data-ic="monitor"></i><span id="pHead"></span></h3>
+          <div id="pNotes"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SERVICES ================= -->
+    <section id="services">
+      <div class="head-row">
+        <div>
+          <div class="kicker">Yoga services &amp; customer journeys</div>
+          <h2>Eight yoga services, one platform</h2>
+          <p class="sub">Every yoga service runs as live sessions for subscribers. Pick a service and its customer journey plays automatically as a roadmap, with the detailed diagram below it.</p>
+        </div>
+        <div class="seg" role="group" aria-label="View">
+          <button type="button" id="viewRoad" aria-pressed="true">Roadmap</button>
+          <button type="button" id="viewCompare" aria-pressed="false">Compare journeys</button>
+        </div>
+      </div>
+
+      <div id="svcRoad">
+        <div class="svc-grid" id="svcCards"></div>
+        <div class="info-row" id="svcInfo"></div>
+        <div class="two-col">
+          <div class="card">
+            <div class="ph-head"><h3>Service parameters</h3><span class="ph">Placeholder</span></div>
+            <div class="prow"><span>Pricing</span><span class="tbd">TBD – details from client</span></div>
+            <div class="prow"><span>Plan duration</span><span class="tbd">TBD – details from client</span></div>
+            <div class="prow"><span>Eligibility</span><span class="tbd">TBD – details from client</span></div>
+            <div class="prow"><span>Batch timings</span><span class="tbd">TBD – details from client</span></div>
+            <div class="prow"><span>Batch size</span><span class="tbd">TBD – details from client</span></div>
+          </div>
+          <div class="card">
+            <h3 style="margin-bottom:10px">Live sessions and community</h3>
+            <p>All yoga services run as live sessions for subscribers, through Google Meet. After payment the subscriber receives a receipt and a joining link, and is added to the community for daily tips and healthcare.</p>
+            <p style="margin-top:10px">A person who needs a health check first, such as for therapeutic yoga, completes a consultation appointment and a health form before joining.</p>
+          </div>
+        </div>
+        <div class="card" id="svcPanel"></div>
+      </div>
+      <div class="card scroll" id="svcCompare" hidden></div>
+
+      <h3 style="margin:34px 0 4px">Complete customer journey diagram</h3>
+      <p class="sub" style="margin-bottom:6px">The same journey on one page, from the first visit to ongoing follow-up. Scroll sideways on a small screen.</p>
+      <div class="fd">
+      <div class="sheet">
+        <div class="banner" id="fdBanner"></div>
+        <div class="tagline">A simple journey from visiting the website to receiving care or joining live yoga sessions.</div>
+        <div id="fdDiagram"></div>
+        <div class="lg">
+          <span><span class="tag t-auto">AUTO</span> the platform does it automatically</span>
+          <span><span class="tag t-a">AYURVEDA</span> Ayurveda care</span>
+          <span><span class="tag t-y">YOGA</span> Yoga sessions</span>
+        </div>
+        <div class="caption">Figure – Yoga Platform: Customer Journey. Course enrolment steps will be added once the course format is confirmed.</div>
+      </div>
+      </div>
+    </section>
+
+    <!-- ================= COMMUNICATION ================= -->
+    <section id="communication">
+      <div class="kicker">Communication</div>
+      <h2>Two channels to reach patients</h2>
+      <p class="sub" style="margin-bottom:18px">Follow-up reminders and patient messages use WhatsApp and email only. SMS is not included.</p>
+      <div class="seg" id="chanTabs" style="margin-bottom:16px"></div>
+      <div class="card scroll"><table id="chanTable"></table></div>
+    </section>
+
+    <!-- ================= COURSES & BLOG ================= -->
+    <section id="courses">
+      <div class="kicker">Learning library</div>
+      <h2>Courses and blog</h2>
+      <p class="sub" style="margin-bottom:22px">Browse the available courses and read articles about Ayurveda and yoga.</p>
+
+      <h3>Course catalogue</h3>
+      <div class="course-grid">
+        <article class="course-card">
+          <span class="chipx">Ayurveda</span>
+          <h3>Ayurveda for BAMS students</h3>
+          <p>For students of Ayurvedic medicine.</p>
+        </article>
+        <article class="course-card">
+          <span class="chipx">Ayurveda</span>
+          <h3>Ayurveda for non-medical students</h3>
+          <p>For learners without a medical background.</p>
+        </article>
+        <article class="course-card">
+          <span class="chipx">Yoga</span>
+          <h3>Yoga techniques</h3>
+          <p>Learn yoga methods and techniques.</p>
+        </article>
+      </div>
+
+      <h3>Blog categories</h3>
+      <div class="blog-grid">
+        <article class="blog-card">
+          <span class="chipx">Ayurveda</span>
+          <h3>Ayurveda blog</h3>
+          <p>Articles about Ayurveda and health.</p>
+        </article>
+        <article class="blog-card">
+          <span class="chipx">Yoga</span>
+          <h3>Yoga blog</h3>
+          <p>Articles about yoga practice and wellness.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ================= COMMUNITY ================= -->
+    <section id="community">
+      <div class="kicker">Community</div>
+      <h2>Join the holistic community</h2>
+      <p class="sub" style="margin-bottom:22px">Visitors leave their details once and receive everyday tips. Paid yoga subscribers are added automatically.</p>
+      <div class="grid">
+        <div class="box"><div class="badge"><i data-ic="users"></i></div><b>User details</b><span class="d">Name and contact details.</span></div>
+        <div class="box"><div class="badge"><i data-ic="chat"></i></div><b>Everyday tips</b><span class="d">Health tips, Ayurveda tips and yoga tips.</span></div>
+        <div class="box"><div class="badge"><i data-ic="card"></i></div><b>Yoga subscribers</b><span class="d">Added after payment, with their joining link.</span></div>
+      </div>
+    </section>
+
+    <!-- ================= EVENTS & CONTACT ================= -->
+    <section id="events">
+      <div class="kicker">Events &amp; contact</div>
+      <h2>Upcoming events and contact</h2>
+      <p class="sub" style="margin-bottom:22px">The events below are placeholders. The contact form does not send anything in this preview.</p>
+      <ul class="tl">
+        <li><b>Sample: Seasonal diet workshop</b><br><span class="na">Date to be announced · Online</span></li>
+        <li><b>Sample: Live pranayama masterclass</b><br><span class="na">Date to be announced · Google Meet</span></li>
+        <li><b>Sample: Yoga for teens open day</b><br><span class="na">Date to be announced</span></li>
+      </ul>
+      <form id="cform">
+        <input type="text" aria-label="Name" placeholder="Your name" required>
+        <select aria-label="Interested in"><option>Ayurveda consultation</option><option>Yoga</option><option>Courses</option><option>Something else</option></select>
+        <textarea aria-label="Message" rows="3" placeholder="How can we help?"></textarea>
+        <button class="btn primary" type="submit">Send enquiry</button>
+        <div class="toast" id="toast" role="status"></div>
+      </form>
+    </section>
+
+    <!-- ================= SUMMARY ================= -->
+    <section id="summary">
+      <div class="kicker">Summary</div>
+      <h2>The proposal on one screen</h2>
+      <p class="sub">Every module from the requirements. Untick anything to see a smaller first release.</p>
+      <div class="nav-row">
+        <button class="btn" id="selAll" type="button">Select all</button>
+        <button class="btn" id="selNone" type="button">Clear</button>
+      </div>
+      <div class="scope" id="scopeList"></div>
+      <div class="card">
+        <b id="scopeCount"></b>
+        <div class="progress"><i id="scopeBar"></i></div>
+        <h3 style="margin-top:14px">Key assumptions to confirm</h3>
+        <ul>
+          <li>Final brand name, logo and the meaning of “AHL” for the case-file design.</li>
+          <li>Payment gateway, fees and receipt format.</li>
+          <li>WhatsApp and email providers, and their setup requirements in India.</li>
+          <li>Patient records are sensitive health data, so consent, access control and secure storage need planning.</li>
+          <li>Course enrolment, contact details and events are not specified in the notes yet.</li>
+        </ul>
+      </div>
+    </section>
+
+    <footer>Prepared from the website requirement notes. Items marked “to confirm” are not in the notes yet.</footer>
+  </main>
+
+  <dialog id="dlg"><div id="dlgBody"></div></dialog>
+
+  <script>
+    /* ================= ICONS ================= */
+    const ICONS = {
+      home: '<path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/>',
+      play: '<path d="M7 4l13 8-13 8z"/>',
+      layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+      monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+      leaf: '<path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15z"/><path d="M5 19l8-8"/>',
+      chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+      book: '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 21V5"/>',
+      users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14c2.5.5 4 2.5 4 5"/>',
+      calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+      list: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+      file: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 13h6M9 17h6"/>',
+      pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
+      card: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',
+      refresh: '<path d="M20 12a8 8 0 10-3 6.2"/><path d="M20 4v5h-5"/>',
+      check: '<path d="M5 12l5 5 9-10"/>',
+      shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/>'
+    };
+    const icon = (n) => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+    document.querySelectorAll("i[data-ic]").forEach((el) => { el.outerHTML = icon(el.dataset.ic).replace('class="ic"', `class="ic" style="${el.getAttribute("style") || ""}"`); });
+
+    /* ================= DATA ================= */
+    const sections = [
+      { t: "Ayurveda", d: "Online care and patient records", ic: "leaf", items: [
+        "Online consultations", "Patient form and patient medical form", "Simple registration with name, phone and email (no OTP)",
+        "Follow-up reminders by WhatsApp and email only", "Prescription sent to registered WhatsApp and email",
+        "Patient medical data designed like a case file with the AHL logo", "Prakriti analysis form for first-time users",
+        "Follow-up results", "Booking an appointment with payment receipt to registered WhatsApp and email", "Follow-up appointments and payments"] },
+      { t: "Yoga", d: "Live sessions and eight services", ic: "play", items: [
+        "Live sessions for subscribers through Google Meet", "User form, then subscriber payment",
+        "On payment: receipt, joining link, and added to the community for daily tips and healthcare",
+        "Eight services: everyday yoga for wellness, therapeutic yoga, pranayama and meditation, geriatric (chair) yoga, corporate yoga, yoga for teens, yoga for sports health, yoga for rehabilitation",
+        "Therapeutic yoga starts with a consultation appointment and a health form"] },
+      { t: "Courses", d: "Ayurveda and yoga learning", ic: "book", items: ["Ayurveda for BAMS students", "Ayurveda for non-medical students", "Yoga techniques"] },
+      { t: "Blogging", d: "Ayurveda and yoga articles", ic: "file", items: ["Ayurveda blog", "Yoga blog"] },
+      { t: "Join the holistic community", d: "Join AHL", ic: "users", items: ["Collect user details", "Send everyday health tips, Ayurveda tips and yoga tips"] },
+      { t: "Contact", d: "Reach the team", ic: "chat", items: ["Contact details and enquiry form (to confirm)"] },
+      { t: "Upcoming events", d: "What is coming next", ic: "calendar", items: ["Events list managed by the team (to confirm)"] }
+    ];
+
+    // Patient journey: label, icon, title, story, panel heading, two notes, mock url, mock button, mock chips
+    const story = [
+      { l: "Visits the website", ic: "monitor", t: "Visits the website", s: "A visitor lands on the home page and explores Ayurveda care, yoga services, courses and the blog.",
+        h: "While the visitor browses the website...", n: ["One website for Ayurveda care, yoga services, courses, blogs and events.", "Content comes from the blog, event and course pages your team manages."],
+        url: "yogaplatform.com", b: "Get started", c: ["Ayurveda", "Yoga", "Courses", "Blog"] },
+      { l: "Registers", ic: "user", t: "Creates an account", s: "They fill in a short registration form with their name, phone number and email. No OTP step is required.",
+        h: "During simple registration...", n: ["The patient enters basic details and can continue without OTP verification.", "The registered WhatsApp number and email are used for receipts, prescriptions and follow-up reminders."],
+        url: "yogaplatform.com/login", b: "Create account", c: ["WhatsApp", "Email"] },
+      { l: "Fills the forms", ic: "file", t: "Fills the forms", s: "First-time patients complete the patient form, the medical form and the Prakriti analysis form.",
+        h: "While the patient fills the forms...", n: ["Answers are saved as a case file carrying the AHL logo.", "Returning patients skip the Prakriti form, which is for first-time users."],
+        url: "yogaplatform.com/forms", b: "Submit forms", c: ["Patient form", "Medical form", "Prakriti form"] },
+      { l: "Books and pays", ic: "card", t: "Books and pays", s: "They choose an appointment time for an online consultation and pay online.",
+        h: "When the patient books and pays...", n: ["A payment receipt is sent to the registered WhatsApp number and email.", "Follow-up appointments and payments use the same flow."],
+        url: "yogaplatform.com/book", b: "Pay and confirm", c: ["Pick a slot", "Pay", "Receipt"] },
+      { l: "Consults online", ic: "chat", t: "Consults online", s: "The doctor holds the consultation online.",
+        h: "While the consultation happens...", n: ["The consultation is held online, with no travel needed.", "Therapeutic yoga also starts with a consultation appointment and a health form."],
+        url: "yogaplatform.com/consult", b: "Join consultation", c: ["Online", "Case file"] },
+      { l: "Receives the prescription", ic: "pen", t: "Receives the prescription", s: "The doctor issues the prescription once the consultation is done.",
+        h: "When the prescription is issued...", n: ["The prescription goes to the registered WhatsApp number and email.", "A copy is kept in the patient case file."],
+        url: "yogaplatform.com/prescription", b: "View prescription", c: ["WhatsApp", "Email"] },
+      { l: "Follows up", ic: "refresh", t: "Follows up", s: "Reminders arrive only by WhatsApp and email. The patient books the follow-up and pays.",
+        h: "While the patient follows up...", n: ["Follow-up reminders are sent only through WhatsApp and email.", "Follow-up results are added to the same case file."],
+        url: "yogaplatform.com/follow-up", b: "Book follow-up", c: ["WhatsApp", "Email"] }
+    ];
+
+    // Journey steps: [title, role, icon, short tooltip, longer description, optional badge]
+    Object.assign(ICONS, {
+      eye: '<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+      key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+      receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+      video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>',
+      flag: '<path d="M5 21V4M5 4h12l-2 4 2 4H5"/>',
+      user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+      sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M19 5l-1.5 1.5M6.5 17.5L5 19"/>',
+      heart: '<path d="M12 20s-8-5-8-11a4.5 4.5 0 018-2.5A4.5 4.5 0 0120 9c0 6-8 11-8 11z"/>',
+      wind: '<path d="M3 8h11a3 3 0 10-3-3M3 12h16a3 3 0 11-3 3M3 16h8"/>',
+      briefcase: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 011-1h4a1 1 0 011 1v2M3 13h18"/>',
+      star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/>',
+      activity: '<path d="M3 12h4l3-8 4 16 3-8h4"/>'
+    });
+    const ROLE = { c: ["Customer", "var(--role-c)", "Customer"], p: ["Platform (automatic)", "var(--role-p)", "Platform"], a: ["Admin team", "var(--role-a)", "Admin team"] };
+    const BADGE = { "PAYMENT": "#d97706", "DOCUMENTS": "#4a6cd4", "ACTIVATION": "#e11d48", "FORMS": "#7c5cd6", "SUGGESTED": "#6b7a74" };
+
+    // The eight yoga services. "pre" lists the extra steps a service needs before the user form.
+    const yogaServices = [
+      { id: "everyday", name: "Everyday yoga for wellness", short: "everyday yoga", sub: "General practice to stay healthy", ic: "sun", chip: "Subscription",
+        type: "Self-service subscription", form: "Not required", outcome: "Joining link and community access", pre: [] },
+      { id: "therapeutic", name: "Therapeutic yoga", short: "therapeutic yoga", sub: "Yoga for health conditions", ic: "heart", chip: "Consultation first",
+        type: "Consultation-led subscription", form: "Required, after the consultation appointment", outcome: "A practice suited to the health condition, plus joining link", pre: ["consult", "health"] },
+      { id: "pranayama", name: "Pranayama and meditation", short: "pranayama and meditation", sub: "Breathing practice and meditation", ic: "wind", chip: "Subscription",
+        type: "Self-service subscription", form: "Not required", outcome: "Joining link and community access", pre: [] },
+      { id: "geriatric", name: "Geriatric yoga (chair yoga)", short: "chair yoga", sub: "Gentle seated practice for older adults", ic: "users", chip: "Subscription",
+        type: "Self-service subscription", form: "Suggested, to confirm", outcome: "Joining link and community access", pre: ["healthS"] },
+      { id: "corporate", name: "Corporate yoga", short: "corporate yoga", sub: "Sessions for teams and workplaces", ic: "briefcase", chip: "Group",
+        type: "Team subscription (to confirm)", form: "Not required", outcome: "Joining link for the team and community access", pre: ["company"] },
+      { id: "teens", name: "Yoga for teens", short: "yoga for teens", sub: "Practice designed for teenagers", ic: "star", chip: "Subscription",
+        type: "Subscription with guardian consent (to confirm)", form: "Parent or guardian consent (suggested)", outcome: "Joining link and community access", pre: ["consent"] },
+      { id: "sports", name: "Yoga for sports health", short: "yoga for sports health", sub: "Performance and recovery", ic: "activity", chip: "Subscription",
+        type: "Subscription with goals form (to confirm)", form: "Sport and goals form (suggested)", outcome: "Joining link and community access", pre: ["goals"] },
+      { id: "rehab", name: "Yoga for rehabilitation", short: "yoga for rehabilitation", sub: "Recovery after injury or illness", ic: "shield", chip: "Consultation first",
+        type: "Consultation-led subscription (to confirm)", form: "Required (suggested)", outcome: "A safe practice for recovery, plus joining link", pre: ["consultHealth"] }
+    ];
+
+    const SUG = " This step is my suggestion, not in your notes.";
+    const PRE = {
+      consult: ["Consultation appointment", "c", "calendar", "Books a consultation first.", "For therapeutic yoga, the visitor first books a consultation appointment."],
+      health: ["Health form", "c", "file", "Fills in a health form.", "Fills in a health form so the practice suits their health condition.", "FORMS"],
+      consultHealth: ["Consultation and health form", "c", "file", "Consultation and health form first.", "Books a consultation and fills in a health form before joining." + SUG, "SUGGESTED"],
+      healthS: ["Health form", "c", "file", "Fills in a health form.", "Fills in a short health form so the chair-yoga practice is safe and suitable." + SUG, "SUGGESTED"],
+      consent: ["Guardian consent", "c", "shield", "Parent or guardian approves.", "A parent or guardian approves the teenager's enrolment." + SUG, "SUGGESTED"],
+      company: ["Company and group details", "c", "users", "Gives company and group size.", "The company shares its name, contact person and group size." + SUG, "SUGGESTED"],
+      goals: ["Sport and goals form", "c", "file", "Shares sport and goals.", "Shares the sport played and the performance or recovery goals." + SUG, "SUGGESTED"]
+    };
+
+    // Build one journey per service: choose, extra steps, user form, pay, confirm, schedule, link, attend
+    const journeys = {};
+    yogaServices.forEach((s) => {
+      journeys[s.id] = { name: s.name + " journey", steps: [
+        ["Choose service", "c", "list", "Picks " + s.short + ".", "The visitor selects " + s.name + " from the yoga services."],
+        ...s.pre.map((k) => PRE[k]),
+        ["Fill the user form", "c", "user", "Fills in the user form.", "Enters name, contact details and preferences in the user form."],
+        ["Pay as subscriber", "c", "card", "Pays the subscriber fee online.", "Pays the subscription fee online through the payment gateway.", "PAYMENT"],
+        ["Payment confirmed and receipt", "p", "receipt", "Payment is confirmed automatically.", "The platform confirms the payment with the gateway, activates the subscription and sends the receipt.", "DOCUMENTS"],
+        ["Team schedules sessions", "a", "calendar", "Team sets up live sessions and tips.", "Your team schedules the live sessions on Google Meet and keeps the daily tips up to date." + SUG],
+        ["Joining link and community", "p", "key", "Joining link sent, community joined.", "The platform sends the joining link and adds the subscriber to the community for daily tips and healthcare.", "ACTIVATION"],
+        ["Attend live session", "c", "video", "Joins the live class on Google Meet.", "The subscriber clicks the joining link and attends the live session on Google Meet."]
+      ] };
+    });
+    const channels = ["WhatsApp", "Email"];
+    const messages = [
+      ["Follow-up reminders", [true, true]],
+      ["Prescription", [true, true]], ["Payment receipt", [true, true]],
+      ["Yoga joining link and receipt", [true, true]], ["Daily health, Ayurveda and yoga tips", [true, true]]];
+
+    const scopeItems = [
+      ["Online consultations", "Video consultations with booking"], ["Patient and medical forms", "Digital forms saved to the case file"],
+      ["Case file with AHL logo", "Medical data designed like a case file"], ["Prakriti analysis form", "For first-time users"],
+      ["WhatsApp and email notifications", "Follow-up reminders, receipts and prescriptions; no SMS or welcome message"], ["Booking and payments", "Appointments and follow-ups with receipts"],
+      ["Yoga subscriptions", "Payment, joining link and community"], ["Live yoga sessions", "Through Google Meet"],
+      ["Eight yoga services", "Including therapeutic yoga with health form"], ["Courses", "Ayurveda (two tracks) and yoga techniques"],
+      ["Blog", "Ayurveda and yoga"],
+      ["Holistic community", "User details and everyday tips"], ["Contact and events", "Contact page and upcoming events"]];
+
+    /* ================= HELPERS ================= */
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => document.querySelectorAll(s);
+    const html = (el, h) => { el.innerHTML = h; };
+
+    /* ================= THEME ================= */
+    const root = document.documentElement;
+    try { const t = localStorage.getItem("theme"); if (t) root.dataset.theme = t; } catch (e) {}
+    function themeLabel() { $("#themeBtn").textContent = root.dataset.theme === "dark" ? "◐ Light mode" : "◐ Dark mode"; }
+    $("#themeBtn").onclick = () => {
+      root.dataset.theme = root.dataset.theme === "dark" ? "light" : "dark";
+      try { localStorage.setItem("theme", root.dataset.theme); } catch (e) {}
+      themeLabel();
+    };
+    themeLabel();
+
+    /* ================= ACTIVE MENU ON SCROLL ================= */
+    const links = [...$$(".menu a")];
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { if (e.isIntersecting) links.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id)); });
+    }, { rootMargin: "-35% 0px -60% 0px" });
+    $$("main section").forEach((s) => io.observe(s));
+    links[0].classList.add("active");
+
+    /* ================= OVERVIEW MAP + MODAL ================= */
+    html($("#mapGrid"), sections.map((s, i) =>
+      `<button class="box" type="button" data-i="${i}"><div class="badge">${icon(s.ic)}</div><b>${s.t}</b><span class="d">${s.d}</span></button>`).join(""));
+    $$(".box[data-i]").forEach((b) => b.onclick = () => {
+      const s = sections[b.dataset.i];
+      html($("#dlgBody"), `<button class="btn close" type="button" id="dlgClose">Close ✕</button><h3>${s.t}</h3>
+        <p class="na">${s.d}</p><ul>${s.items.map((x) => `<li>${x}</li>`).join("")}</ul>`);
+      $("#dlg").showModal();
+      $("#dlgClose").onclick = () => $("#dlg").close();
+    });
+    $("#dlg").addEventListener("click", (e) => { if (e.target === $("#dlg")) $("#dlg").close(); });
+
+    /* ================= HOW IT WORKS ================= */
+    let step = 0, storyTimer = null, storyVisible = false;
+    let storyAuto = true;
+    function syncStoryAutoplay() {
+      clearInterval(storyTimer);
+      storyTimer = null;
+      $("#storyPlay").textContent = storyAuto ? "Pause auto-play" : "Play automatically";
+      $("#storyPlay").setAttribute("aria-pressed", storyAuto);
+      if (storyAuto && storyVisible && !document.hidden) {
+        storyTimer = setInterval(() => { step = (step + 1) % story.length; renderStory(); }, 4000);
+      }
+    }
+
+    function renderStory() {
+      const s = story[step];
+      html($("#stepper"), story.map((x, i) =>
+        `<button class="st ${i === step ? "on" : i < step ? "done" : ""}" type="button" data-i="${i}"><div class="dot">${icon(i < step ? "check" : x.ic)}</div>${x.l}</button>`).join(""));
+      $$(".st").forEach((b) => b.onclick = () => { step = +b.dataset.i; renderStory(); });
+
+      $("#sUrl").textContent = s.url;
+      html($("#sPage"), `<div><div class="bar-a"></div><div class="bar-b" style="width:90%"></div><div class="bar-b" style="width:65%"></div>
+        <span class="cta">${s.b}</span></div>
+        <div class="side-box">${s.c.map((c) => `<span class="chip">${c}</span>`).join("")}</div>
+        <svg class="cursor" viewBox="0 0 24 24" fill="currentColor"><path d="M5 3l14 8-6 2 4 7-3 1-4-7-5 4z"/></svg>`);
+      $("#sNum").textContent = step + 1;
+      $("#sTitle").textContent = s.t;
+      $("#sText").textContent = s.s;
+      $("#pHead").textContent = s.h;
+      html($("#pNotes"), s.n.map((n, i) => `<div class="note">${icon(i ? "layers" : "monitor")}<span>${n}</span></div>`).join(""));
+      $("#prevBtn").disabled = step === 0;
+      $("#nextBtn").disabled = step === story.length - 1;
+    }
+    $("#prevBtn").onclick = () => { step--; renderStory(); };
+    $("#nextBtn").onclick = () => { step++; renderStory(); };
+    $("#storyPlay").onclick = () => { storyAuto = !storyAuto; syncStoryAutoplay(); };
+    const storyObserver = new IntersectionObserver((entries) => {
+      storyVisible = entries.some((entry) => entry.isIntersecting);
+      syncStoryAutoplay();
+    }, { threshold: 0 });
+    storyObserver.observe($("#how"));
+    document.addEventListener("visibilitychange", syncStoryAutoplay);
+    function setLayout(split) {
+      $("#story").classList.toggle("single", !split);
+      $("#vSplit").setAttribute("aria-pressed", split);
+      $("#vStory").setAttribute("aria-pressed", !split);
+    }
+    $("#vSplit").onclick = () => setLayout(true);
+    $("#vStory").onclick = () => setLayout(false);
+    renderStory();
+    syncStoryAutoplay();
+
+    /* ================= SERVICES: CARDS + JOURNEY ================= */
+    let jName = "everyday", jStep = 0, jTimer = null, view = "road";
+    const curSvc = () => yogaServices.find((s) => s.id === jName);
+    const stopPlay = () => { clearInterval(jTimer); jTimer = null; };
+    const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    function play() {                       // auto-play the journey from step 1
+      stopPlay(); jStep = 0; drawJourney();
+      jTimer = setInterval(() => {
+        if (jStep >= journeys[jName].steps.length - 1) return stopPlay();
+        jStep++; drawJourney();
+      }, 1100);
+    }
+
+    function renderCards() {
+      html($("#svcCards"), yogaServices.map((s) =>
+        `<button class="svc" type="button" data-k="${s.id}" aria-pressed="${s.id === jName}">
+          <div class="svc-ic">${icon(s.ic)}</div><b>${s.name}</b><span class="d">${s.sub}</span>
+          <div class="chips"><span class="chipx">${journeys[s.id].steps.length} steps</span><span class="chipx">${s.chip}</span></div></button>`).join(""));
+      $$(".svc").forEach((b) => b.onclick = () => {
+        jName = b.dataset.k; renderServices(); play();
+        $("#svcPanel").scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "center" });
+      });
+    }
+
+    function renderInfo() {
+      const s = curSvc();
+      html($("#svcInfo"), [["Journey type", s.type, "activity"], ["Health form", s.form, "shield"], ["Customer outcome", s.outcome, "flag"]].map((r) =>
+        `<div class="info"><div class="svc-ic">${icon(r[2])}</div><div><small>${r[0]}</small><b>${r[1]}</b></div></div>`).join(""));
+    }
+
+    function renderCompare() {
+      const rows = [
+        ["Journey type", (s) => s.type],
+        ["Before joining", (s) => s.pre.length ? s.pre.map((k) => PRE[k][0]).join(", ") : "Nothing extra"],
+        ["Number of steps", (s) => journeys[s.id].steps.length],
+        ["Payment", () => "Subscriber payment"],
+        ["Delivery", () => "Live sessions on Google Meet"],
+        ["Customer outcome", (s) => s.outcome]];
+      html($("#svcCompare"), `<table style="min-width:1100px"><tr><th></th>${yogaServices.map((s) => `<th>${s.name}</th>`).join("")}</tr>
+        ${rows.map((r) => `<tr><th>${r[0]}</th>${yogaServices.map((s) => `<td>${r[1](s)}</td>`).join("")}</tr>`).join("")}</table>`);
+    }
+
+    function renderServices() {
+      stopPlay();
+      $("#viewRoad").setAttribute("aria-pressed", view === "road");
+      $("#viewCompare").setAttribute("aria-pressed", view === "compare");
+      $("#svcRoad").hidden = view !== "road";
+      $("#svcCompare").hidden = view !== "compare";
+      if (view === "compare") { renderCompare(); return; }
+      renderCards(); renderInfo();
+      html($("#svcPanel"), `<div class="jhead">
+          <svg class="ring" viewBox="0 0 80 80" aria-hidden="true"><circle class="rbg" cx="40" cy="40" r="32"/><circle class="rfg" id="rfg" cx="40" cy="40" r="32"/><text id="rtxt" x="40" y="46" text-anchor="middle"></text></svg>
+          <div><h3 id="jTitle"></h3><span class="na" id="jSub"></span></div>
+          <div class="legend">${Object.values(ROLE).map((r) => `<span><i style="--c:${r[1]}"></i>${r[0]}</span>`).join("")}</div>
+        </div>
+        <div class="jmap" id="jMap"></div>
+        <div class="jdetail" id="jDetail" aria-live="polite"></div>
+        <div class="nav-row">
+          <button class="btn" id="jPrev" type="button" aria-label="Previous step">←</button>
+          <button class="btn" id="jNext" type="button" aria-label="Next step">→</button>
+          <button class="btn" id="jReplay" type="button">↺ Replay</button>
+        </div>`);
+      $("#jPrev").onclick = () => { stopPlay(); jStep = Math.max(0, jStep - 1); drawJourney(); };
+      $("#jNext").onclick = () => { stopPlay(); jStep = Math.min(journeys[jName].steps.length - 1, jStep + 1); drawJourney(); };
+      $("#jReplay").onclick = play;
+      drawJourney();
+    }
+
+    function drawJourney() {
+      const J = journeys[jName], n = J.steps.length, box = $("#jMap"), W = box.clientWidth || 900;
+      const cols = W < 620 ? 3 : 5, rows = Math.ceil(n / cols), rowH = 265, top = 150;
+      const padX = Math.min(70, W / 10), stepX = (W - 2 * padX) / (cols - 1);
+      box.style.height = (top + (rows - 1) * rowH + 150) + "px";
+
+      // position of every step: rows alternate left-to-right and right-to-left
+      const pos = J.steps.map((_, i) => {
+        const r = Math.floor(i / cols), c = i % cols, col = r % 2 ? cols - 1 - c : c;
+        return { x: padX + col * stepX, y: top + r * rowH, r };
+      });
+
+      // connecting path between every pair of steps
+      let track = "", dash = "", done = "";
+      for (let i = 0; i < n - 1; i++) {
+        const a = pos[i], b = pos[i + 1]; let d;
+        if (a.r === b.r) {
+          const w = i % 2 ? -16 : 16, dx = b.x - a.x;
+          d = `M${a.x},${a.y} C${a.x + dx * .35},${a.y + w} ${a.x + dx * .65},${b.y - w} ${b.x},${b.y}`;
+        } else {
+          const bl = (a.r % 2 ? -1 : 1) * 85;
+          d = `M${a.x},${a.y} C${a.x + bl},${a.y} ${b.x + bl},${b.y} ${b.x},${b.y}`;
+        }
+        track += `<path class="seg-track" d="${d}"/>`;
+        dash += `<path class="seg-dash" d="${d}"/>`;
+        if (i < jStep) done += `<path class="seg-done" d="${d}"/>`;
+      }
+
+      const nodes = J.steps.map((s, i) => {
+        const [t, role, ic, , , badge] = s, p = pos[i], st = i < jStep ? "done" : i === jStep ? "on" : "todo";
+        return `<div class="jn ${st}" style="left:${p.x}px;top:${p.y}px;--rc:${ROLE[role][1]}">
+          <button class="jc" type="button" data-i="${i}" aria-label="Step ${i + 1}: ${t}">${icon(ic)}</button>
+          <span class="jb">${i + 1}</span>
+          ${badge ? `<span class="jt" style="--tc:${BADGE[badge] || "var(--brand)"}">${badge}</span>` : ""}
+          <div class="jl">${t}<br><span class="rt">${ROLE[role][2]}</span></div>
+          ${i === n - 1 ? `<span class="jflag" style="${p.r % 2 ? "left" : "right"}:-84px">${icon("flag")}</span>` : ""}
+        </div>`;
+      }).join("");
+
+      const cur = pos[jStep], cs = J.steps[jStep], cx = Math.max(150, Math.min(W - 150, cur.x));
+      html(box, `<svg width="${W}" height="${top + (rows - 1) * rowH + 150}" aria-hidden="true">${track}${dash}${done}</svg>${nodes}
+        <div class="tip" style="left:${cx}px;top:${cur.y - (cs[5] ? 94 : 70)}px">${cs[3]}</div>`);
+      box.querySelectorAll(".jc").forEach((b) => b.onclick = () => { stopPlay(); jStep = +b.dataset.i; drawJourney(); });
+
+      const pct = Math.round((jStep + 1) / n * 100);
+      $("#jTitle").textContent = J.name;
+      $("#jSub").textContent = `Step ${jStep + 1} of ${n} · ${pct}%`;
+      $("#rtxt").textContent = pct + "%";
+      $("#rfg").style.strokeDashoffset = 201.06 * (1 - pct / 100);
+      html($("#jDetail"), `<span class="rt" style="--rc:${ROLE[cs[1]][1]}">${ROLE[cs[1]][0]}</span><div><b>${jStep + 1}. ${cs[0]}</b><p>${cs[4]}</p></div>`);
+      $("#jPrev").disabled = jStep === 0;
+      $("#jNext").disabled = jStep === n - 1;
+    }
+
+    $("#viewRoad").onclick = () => { view = "road"; renderServices(); };
+    $("#viewCompare").onclick = () => { view = "compare"; renderServices(); };
+    let rz; window.addEventListener("resize", () => { clearTimeout(rz); rz = setTimeout(() => { if (view === "road" && $("#jMap")) drawJourney(); }, 150); });
+    renderServices();
+
+    /* ================= COMMUNICATION ================= */
+    let chan = -1;
+    html($("#chanTabs"), `<button type="button" data-c="-1">All</button>` + channels.map((c, i) => `<button type="button" data-c="${i}">${c}</button>`).join(""));
+    function renderChannels() {
+      $$("#chanTabs button").forEach((b) => b.setAttribute("aria-pressed", +b.dataset.c === chan));
+      const cell = (v, i) => `<td class="${chan === i ? "hl" : ""}">${v === true ? '<span class="yes">✓ Yes</span>' : v === false ? '<span class="na">–</span>' : '<span class="na">To be decided</span>'}</td>`;
+      html($("#chanTable"), `<tr><th>Message</th>${channels.map((c, i) => `<th class="${chan === i ? "hl" : ""}">${c}</th>`).join("")}</tr>` +
+        messages.map((m) => `<tr><td>${m[0]}</td>${m[1].map(cell).join("")}</tr>`).join(""));
+    }
+    $$("#chanTabs button").forEach((b) => b.onclick = () => { chan = +b.dataset.c; renderChannels(); });
+    renderChannels();
+
+    /* ================= CONTACT FORM ================= */
+    $("#cform").onsubmit = (e) => { e.preventDefault(); $("#toast").textContent = "Thanks. On the live site this would reach the team."; };
+
+    /* ================= SUMMARY ================= */
+    html($("#scopeList"), scopeItems.map((s, i) =>
+      `<label><input type="checkbox" checked data-i="${i}"><span><b>${s[0]}</b><br><span class="na" style="font-size:.9rem">${s[1]}</span></span></label>`).join(""));
+    function updateScope() {
+      const boxes = [...$$("#scopeList input")], n = boxes.filter((b) => b.checked).length;
+      $("#scopeCount").textContent = `${n} of ${boxes.length} modules selected`;
+      $("#scopeBar").style.width = (n / boxes.length * 100) + "%";
+    }
+    $$("#scopeList input").forEach((b) => b.onchange = updateScope);
+    $("#selAll").onclick = () => { $$("#scopeList input").forEach((b) => b.checked = true); updateScope(); };
+    $("#selNone").onclick = () => { $$("#scopeList input").forEach((b) => b.checked = false); updateScope(); };
+    updateScope();
+  
+    /* ================= FLOW DIAGRAM ================= */
+    (function () {
+    /* ================= ICONS (24 x 24 line icons) ================= */
+    const ICONS = {
+      monitor: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+      layers: '<path d="M12 3l9 5-9 5-9-5z"/><path d="M3 13l9 5 9-5"/>',
+      checklist: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M7.5 8l1.5 1.5L11.5 7M14 8h3M7.5 14l1.5 1.5 2.5-2.5M14 14h3M8 18h9"/>',
+      leaf: '<path d="M5 19c0-9 5-14 15-14 0 10-5 15-14 15z"/><path d="M5 19l8-8"/>',
+      book: '<path d="M4 5a2 2 0 012-2h13v16H6a2 2 0 00-2 2z"/><path d="M4 21V5"/>',
+      list: '<rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/>',
+      user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/>',
+      users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6"/><path d="M16 4.5a3.5 3.5 0 010 7M18 14c2.5.5 4 2.5 4 5"/>',
+      chat: '<path d="M4 5h16v11H9l-5 4z"/>',
+      file: '<path d="M6 3h9l4 4v14H6z"/><path d="M9 13h6M9 17h6"/>',
+      calendar: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+      card: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/>',
+      shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>',
+      receipt: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+      key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+      video: '<rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/>',
+      pen: '<path d="M4 20l4-1 11-11-3-3L5 16z"/>',
+      bell: '<path d="M6 17v-6a6 6 0 1112 0v6l2 2H4z"/><path d="M10 21a2 2 0 004 0"/>',
+      refresh: '<path d="M20 12a8 8 0 10-3 6.2"/><path d="M20 4v5h-5"/>',
+      check: '<path d="M5 12l5 5 9-10"/>'
+    };
+    const svg = (n) => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+
+    /* Each step is shared until the journey branches into an Ayurveda or Yoga path. */
+    const phases = [
+      { t: "Explore &amp; Choose", c: "#0e6fb5", bg: "#e9f4fb", steps: [
+        ["Visit website", "monitor"],
+        ["Explore services", "layers"],
+        ["Read blog and events", "book"],
+        ["Choose Ayurveda, Yoga or Courses", "list"] ] },
+      { t: "Register &amp; Complete Form", c: "#1a93c9", bg: "#eaf8fc", steps: [
+        ["Simple registration: name, phone and email", "user"],
+        ["Fill the form and tick your options", "checklist", false, ["Ayurveda", "Yoga", "Courses"]] ] },
+      { t: "Book &amp; Pay", c: "#d88819", bg: "#fff4e2", pay: true, steps: [
+        ["Pick appointment slot or yoga plan", "calendar"],
+        ["Review price and terms", "list"],
+        ["Pay online", "card"],
+        ["Payment confirmed by gateway", "shield", true],
+        ["Receipt sent to WhatsApp and email", "receipt", true] ] },
+      { t: "Care, Sessions &amp; Follow-up", c: "#237f9c", bg: "#e8f5f8", lines: [
+        { chip: "AYURVEDA", cls: "t-a", steps: [
+          ["Online consultation", "video"],
+          ["Prescription sent by WhatsApp and email", "pen", true] ] },
+        { chip: "YOGA", cls: "t-y", steps: [
+          ["Joining link and community access", "key", true],
+          ["Join live Google Meet session", "video"],
+          ["Receive health and yoga tips", "chat", true] ] } ] }
+    ];
+    const down = '<div class="down"><svg viewBox="0 0 24 24"><path d="M12 4v15M6 13l6 6 6-6"/></svg></div>';
+
+    document.getElementById("fdBanner").innerHTML = svg("leaf") + "Yoga Platform – Customer Journey";
+
+    let n = 0, payNo = 0, afterPay = 0;
+    phases.forEach((phase) => {
+      if (phase.steps) phase.steps.forEach((step, index) => {
+        n++;
+        if (phase.pay && index === 2) payNo = n;
+      });
+      if (phase.pay) afterPay = n + 1;
+    });
+
+    const stepHtml = (step, number) => `<div class="step"><span class="step-no">${number}</span><div class="bub">${svg(step[1])}</div><div class="step-label">${step[0]}</div>${step[3] ? `<div class="step-options">${step[3].map((option) => `<span class="option-chip"><span class="option-box" aria-hidden="true"></span>${option}</span>`).join("")}</div>` : ""}${step[2] ? '<span class="tag t-auto">AUTO</span>' : ""}</div>`;
+    n = 0;
+    const diagram = phases.map((phase, phaseIndex) => {
+      let content;
+      if (phase.lines) {
+        const base = n + 1;
+        let previousEnd = base - 1, last = base - 1;
+        content = `<div class="lines">${phase.lines.map((line) => {
+          const start = line.cont ? previousEnd + 1 : base;
+          previousEnd = start + line.steps.length - 1;
+          last = Math.max(last, previousEnd);
+          return `<div class="line"><span class="lchip ${line.cls}">${line.chip}</span>${line.note ? `<span class="lnote">${line.note}</span>` : ""}
+            <div class="steps" style="--step-count:${line.steps.length}">${line.steps.map((step, index) => stepHtml(step, start + index)).join("")}</div></div>`;
+        }).join("")}</div>`;
+        n = last;
+      } else {
+        content = `<div class="steps" style="--step-count:${phase.steps.length}">${phase.steps.map((step) => { n++; return stepHtml(step, n); }).join("")}</div>`;
+      }
+      const paymentBranch = phase.pay ? `<div class="pills"><span class="pill bad">↺ Payment failed or pending → try again from step ${payNo}</span>
+        <span class="pill ok">✓ Payment successful → continue to step ${afterPay}</span></div>` : "";
+      return `<section class="phase" style="--pc:${phase.c};--pbg:${phase.bg}">
+        <div class="ph-title"><span class="badge-n">${phaseIndex + 1}</span><span>${phase.t}</span></div>${content}${paymentBranch}</section>${down}`;
+    }).join("");
+    document.getElementById("fdDiagram").innerHTML = diagram + `<div class="final"><div class="end"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M7 12.5l3.5 3.5L17 9" style="fill:none;stroke:#1b7f3c"/></svg>CARE &amp; SESSIONS ACTIVE</div></div>`;
+  })();
+  </script>
+</body>
+</html>
