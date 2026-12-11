@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -150,13 +150,13 @@
     .legend { margin-left: auto; display: flex; gap: 18px; flex-wrap: wrap; font-size: .9rem; color: var(--muted); }
     .legend i { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; background: var(--c); }
     .jmap { position: relative; margin: 10px 0 6px; }
-    .jmap svg { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
+    .jmap > svg { position: absolute; inset: 0; pointer-events: none; overflow: visible; }
     .seg-track { stroke: var(--surface-2); stroke-width: 26; fill: none; stroke-linecap: round; }
     .seg-dash { stroke: var(--line); stroke-width: 3; stroke-dasharray: 10 12; fill: none; }
     .seg-done { stroke: var(--brand); stroke-width: 7; fill: none; stroke-linecap: round; }
     .jn { position: absolute; width: 0; height: 0; }
-    .jc { position: absolute; left: -44px; top: -44px; width: 88px; height: 88px; border-radius: 50%; border: 3px solid var(--line); background: var(--surface); color: var(--muted); display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.08); transition: .2s; }
-    .jc .ic { width: 34px; height: 34px; }
+    .jc { position: absolute; left: -44px; top: -44px; width: 88px; height: 88px; border-radius: 50%; border: 3px solid var(--line); background: color-mix(in srgb, var(--rc) 10%, var(--surface)); color: var(--rc); display: grid; place-items: center; box-shadow: 0 4px 14px rgba(0,0,0,.08); transition: .2s; }
+    .jc .ic { width: 42px; height: 42px; }
     .jn.done .jc { border-color: var(--rc); color: var(--rc); }
     .jn.on .jc { border: 5px solid var(--rc); color: var(--rc); transform: scale(1.1); box-shadow: 0 0 0 10px color-mix(in srgb, var(--rc) 18%, transparent), 0 8px 20px rgba(0,0,0,.15); }
     .jn.todo .jc { opacity: .75; }
@@ -339,7 +339,7 @@
       <a href="#events"><i data-ic="calendar"></i>Events &amp; Contact</a>
       <a href="#summary"><i data-ic="list"></i>Summary</a>
     </nav>
-    <div class="theme-wrap"><button class="theme-btn" id="themeBtn" type="button">◐ Dark mode</button></div>
+    <div class="theme-wrap"><button class="theme-btn" id="themeBtn" type="button">◐ Light mode</button></div>
   </aside>
 
   <main>
@@ -424,21 +424,6 @@
       <div id="svcRoad">
         <div class="svc-grid" id="svcCards"></div>
         <div class="info-row" id="svcInfo"></div>
-        <div class="two-col">
-          <div class="card">
-            <div class="ph-head"><h3>Service parameters</h3><span class="ph">Placeholder</span></div>
-            <div class="prow"><span>Pricing</span><span class="tbd">TBD – details from client</span></div>
-            <div class="prow"><span>Plan duration</span><span class="tbd">TBD – details from client</span></div>
-            <div class="prow"><span>Eligibility</span><span class="tbd">TBD – details from client</span></div>
-            <div class="prow"><span>Batch timings</span><span class="tbd">TBD – details from client</span></div>
-            <div class="prow"><span>Batch size</span><span class="tbd">TBD – details from client</span></div>
-          </div>
-          <div class="card">
-            <h3 style="margin-bottom:10px">Live sessions and community</h3>
-            <p>All yoga services run as live sessions for subscribers, through Google Meet. After payment the subscriber receives a receipt and a joining link, and is added to the community for daily tips and healthcare.</p>
-            <p style="margin-top:10px">A person who needs a health check first, such as for therapeutic yoga, completes a consultation appointment and a health form before joining.</p>
-          </div>
-        </div>
         <div class="card" id="svcPanel"></div>
       </div>
       <div class="card scroll" id="svcCompare" hidden></div>
