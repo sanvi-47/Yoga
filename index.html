@@ -371,9 +371,9 @@
     <section id="how">
       <div class="head-row">
         <div>
-          <div class="kicker">The patient experience</div>
+          <div class="kicker">The customer experience</div>
           <h2>How it works, start to finish</h2>
-          <p class="sub">Follow one patient from their first visit to follow-up care, and see what the platform does behind the scenes at each moment.</p>
+          <p class="sub">Follow one customer from exploring services to follow-up care, and see what the platform does behind the scenes at each step.</p>
         </div>
         <div class="seg" role="group" aria-label="Layout">
           <button type="button" id="vSplit" aria-pressed="true">Split screen</button>
@@ -596,29 +596,29 @@
       { t: "Upcoming events", d: "What is coming next", ic: "calendar", items: ["Events list managed by the team (to confirm)"] }
     ];
 
-    // Patient journey: label, icon, title, story, panel heading, two notes, mock url, mock button, mock chips
+    // Customer journey: label, icon, title, story, panel heading, two notes, mock url, mock button, mock chips
     const story = [
-      { l: "Visits the website", ic: "monitor", t: "Visits the website", s: "A visitor lands on the home page and explores Ayurveda care, yoga services, courses and the blog.",
-        h: "While the visitor browses the website...", n: ["One website for Ayurveda care, yoga services, courses, blogs and events.", "Content comes from the blog, event and course pages your team manages."],
-        url: "yogaplatform.com", b: "Get started", c: ["Ayurveda", "Yoga", "Courses", "Blog"] },
-      { l: "Registers", ic: "user", t: "Creates an account", s: "They fill in a short registration form with their name, phone number and email. No OTP step is required.",
-        h: "During simple registration...", n: ["The patient enters basic details and can continue without OTP verification.", "The registered WhatsApp number and email are used for receipts, prescriptions and follow-up reminders."],
-        url: "yogaplatform.com/login", b: "Create account", c: ["WhatsApp", "Email"] },
-      { l: "Fills the forms", ic: "file", t: "Fills the forms", s: "First-time patients complete the patient form, the medical form and the Prakriti analysis form.",
-        h: "While the patient fills the forms...", n: ["Answers are saved as a case file carrying the AHL logo.", "Returning patients skip the Prakriti form, which is for first-time users."],
-        url: "yogaplatform.com/forms", b: "Submit forms", c: ["Patient form", "Medical form", "Prakriti form"] },
-      { l: "Books and pays", ic: "card", t: "Books and pays", s: "They choose an appointment time for an online consultation and pay online.",
-        h: "When the patient books and pays...", n: ["A payment receipt is sent to the registered WhatsApp number and email.", "Follow-up appointments and payments use the same flow."],
-        url: "yogaplatform.com/book", b: "Pay and confirm", c: ["Pick a slot", "Pay", "Receipt"] },
-      { l: "Consults online", ic: "chat", t: "Consults online", s: "The doctor holds the consultation online.",
-        h: "While the consultation happens...", n: ["The consultation is held online, with no travel needed.", "Therapeutic yoga also starts with a consultation appointment and a health form."],
-        url: "yogaplatform.com/consult", b: "Join consultation", c: ["Online", "Case file"] },
-      { l: "Receives the prescription", ic: "pen", t: "Receives the prescription", s: "The doctor issues the prescription once the consultation is done.",
-        h: "When the prescription is issued...", n: ["The prescription goes to the registered WhatsApp number and email.", "A copy is kept in the patient case file."],
-        url: "yogaplatform.com/prescription", b: "View prescription", c: ["WhatsApp", "Email"] },
-      { l: "Follows up", ic: "refresh", t: "Follows up", s: "Reminders arrive only by WhatsApp and email. The patient books the follow-up and pays.",
-        h: "While the patient follows up...", n: ["Follow-up reminders are sent only through WhatsApp and email.", "Follow-up results are added to the same case file."],
-        url: "yogaplatform.com/follow-up", b: "Book follow-up", c: ["WhatsApp", "Email"] }
+      { l: "Explore and choose", ic: "monitor", t: "Explore and choose a service", s: "The customer visits the website and chooses Ayurveda care, a yoga service or a course.",
+        h: "While the customer explores...", n: ["All services are available from one clear website.", "The platform shows relevant details, plans, prices and availability."],
+        url: "yogaplatform.com", b: "Explore services", c: ["Ayurveda", "Yoga", "Courses", "Blog"] },
+      { l: "Register", ic: "user", t: "Register with basic details", s: "The customer enters a name, phone number and email address in the simple registration form.",
+        h: "During registration...", n: ["The account stores the customer's basic contact details.", "WhatsApp and email are used for receipts, documents and service updates."],
+        url: "yogaplatform.com/register", b: "Create account", c: ["Name", "Phone", "Email"] },
+      { l: "Complete the form", ic: "file", t: "Complete the relevant form", s: "The customer completes the required patient, consultation or yoga form and selects the requested options.",
+        h: "While the form is completed...", n: ["Ayurveda patients receive the patient, medical and Prakriti fields where applicable.", "Yoga service forms collect only the details needed for the selected plan."],
+        url: "yogaplatform.com/forms", b: "Submit details", c: ["Ayurveda", "Yoga", "Courses"] },
+      { l: "Book and pay", ic: "card", t: "Choose a slot or plan and pay", s: "The customer reviews the price and terms, selects an appointment slot or yoga plan and completes payment.",
+        h: "When booking and payment are completed...", n: ["The payment gateway confirms the transaction securely.", "A receipt is sent automatically through WhatsApp and email."],
+        url: "yogaplatform.com/checkout", b: "Pay and confirm", c: ["Select slot", "Review price", "Receipt"] },
+      { l: "Receive care", ic: "video", t: "Receive online care or session access", s: "Ayurveda customers join their online consultation. Yoga customers receive their joining link and community access.",
+        h: "When the service is activated...", n: ["Ayurveda consultations take place online using the booked appointment.", "Yoga subscribers receive a Google Meet link and access to updates and tips."],
+        url: "yogaplatform.com/care", b: "Open your service", c: ["Consultation", "Joining link", "Community"] },
+      { l: "Get documents and access", ic: "pen", t: "Receive documents and join the service", s: "The customer receives the prescription or joining documents and attends the consultation or live yoga session.",
+        h: "During service delivery...", n: ["Prescriptions and documents are sent through WhatsApp and email.", "Live yoga sessions run through Google Meet and the platform tracks the booking."],
+        url: "yogaplatform.com/session", b: "View documents", c: ["Prescription", "Google Meet", "Care plan"] },
+      { l: "Follow up", ic: "refresh", t: "Continue with follow-up and reminders", s: "The platform sends reminders, health tips and follow-up information by WhatsApp and email.",
+        h: "After the first service...", n: ["The customer can book a follow-up appointment or continue the yoga plan.", "Future reminders and updates remain connected to the same customer account."],
+        url: "yogaplatform.com/follow-up", b: "Book follow-up", c: ["WhatsApp", "Email", "Next session"] }
     ];
 
     // Journey steps: [title, role, icon, short tooltip, longer description, optional badge]
